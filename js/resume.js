@@ -24,13 +24,31 @@
     });
   });
 
+  // Keep a clicked link highlighted until the visitor scrolls again. Short
+  // sections near the end of the page can't always reach the top of the window.
+  var clicked = null;
+
+  links.forEach(function(link, i) {
+    link.addEventListener("click", function() {
+      clicked = i;
+      updateActive();
+    });
+  });
+
+  ["wheel", "touchmove", "keydown", "pointerdown"].forEach(function(type) {
+    window.addEventListener(type, function() {
+      clicked = null;
+    }, { passive: true });
+  });
+
   // Highlight the section currently in view
   function updateActive() {
     var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
     var current = 0;
     sections.forEach(function(section, i) {
-      if (atBottom || section.getBoundingClientRect().top <= 10) current = i;
+      if (atBottom || section.getBoundingClientRect().top <= 80) current = i;
     });
+    if (clicked !== null) current = clicked;
     links.forEach(function(link, i) {
       link.classList.toggle("active", i === current);
     });

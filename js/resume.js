@@ -1,28 +1,42 @@
-(function($) {
-  "use strict"; // Start of use strict
+(function() {
+  "use strict";
 
-  // Smooth scrolling using jQuery easing
-  $('a.js-scroll-trigger[href*="#"]:not([href="#"])').click(function() {
-    if (location.pathname.replace(/^\//, '') == this.pathname.replace(/^\//, '') && location.hostname == this.hostname) {
-      var target = $(this.hash);
-      target = target.length ? target : $('[name=' + this.hash.slice(1) + ']');
-      if (target.length) {
-        $('html, body').animate({
-          scrollTop: (target.offset().top)
-        }, 1000, "easeInOutExpo");
-        return false;
-      }
-    }
+  var menu = document.getElementById("navbarSupportedContent");
+  var toggler = document.querySelector(".navbar-toggler");
+  var links = Array.from(document.querySelectorAll("#sideNav .nav-link"));
+  var sections = links.map(function(link) {
+    return document.querySelector(link.getAttribute("href"));
   });
 
-  // Closes responsive menu when a scroll trigger link is clicked
-  $('.js-scroll-trigger').click(function() {
-    $('.navbar-collapse').collapse('hide');
+  // Open and close the menu on small screens
+  function setMenu(open) {
+    menu.classList.toggle("show", open);
+    toggler.setAttribute("aria-expanded", String(open));
+  }
+
+  toggler.addEventListener("click", function() {
+    setMenu(!menu.classList.contains("show"));
   });
 
-  // Activate scrollspy to add active class to navbar items on scroll
-  $('body').scrollspy({
-    target: '#sideNav'
+  document.querySelectorAll(".js-scroll-trigger").forEach(function(link) {
+    link.addEventListener("click", function() {
+      setMenu(false);
+    });
   });
 
-})(jQuery); // End of use strict
+  // Highlight the section currently in view
+  function updateActive() {
+    var atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+    var current = 0;
+    sections.forEach(function(section, i) {
+      if (atBottom || section.getBoundingClientRect().top <= 10) current = i;
+    });
+    links.forEach(function(link, i) {
+      link.classList.toggle("active", i === current);
+    });
+  }
+
+  window.addEventListener("scroll", updateActive, { passive: true });
+  window.addEventListener("resize", updateActive);
+  updateActive();
+})();

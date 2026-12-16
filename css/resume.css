@@ -113,3 +113,7 @@ a {
   color: #1f4057; }
   a:hover, a:focus, a:active {
     color: #3a7ca5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth; } }
